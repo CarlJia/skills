@@ -1,6 +1,6 @@
 # Skills
 
-本仓库收录两个可独立使用的本地 Skill：
+本仓库收录两个可独立使用的本地 Skill，并在文末说明推荐的第三方插件 Skill 与 MCP 工具。第三方内容仅保留文档说明，不会自动下载或打包进本仓库：
 
 | Skill | 用途 | 运行环境 |
 |---|---|---|
@@ -297,6 +297,96 @@ chmod 600 ~/.config/wecom/cap.json ~/.config/wecom/dbkey.json
 - 本 Skill 不导出聊天明文；如需后续解密或周报处理，应在另一个明确授权的工作流中进行。
 - 抓取失败、版本不匹配或密钥校验失败时，先查看 [`wecom-key/references/troubleshooting.md`](wecom-key/references/troubleshooting.md)。
 - 加密格式和算法细节见 [`wecom-key/references/algorithm.md`](wecom-key/references/algorithm.md)。
+
+---
+
+## 第三方插件 Skill（仅文档）
+
+以下三个项目推荐直接使用上游提供的安装方式。本仓库不复制其源码，也不建立自动同步；需要更新时请以上游仓库为准。
+
+### Compound Engineering
+
+- 上游仓库：<https://github.com/EveryInc/compound-engineering-plugin>
+- 用途：提供 brainstorming、planning、implementation、code review、commit、debug、documentation 等工程闭环 Skill。
+- 适用宿主：Claude Code、Codex、Cursor 等支持插件或 Skill 的 Agent。
+- 使用方式：在宿主中添加上游插件市场并安装，或按照上游 README 将 `skills/` 接入对应 Agent。
+- 常见 Skill：`ce-brainstorm`、`ce-plan`、`ce-work`、`ce-code-review`、`ce-commit`、`ce-debug`。
+
+### ego-lite
+
+- 上游仓库：<https://github.com/citrolabs/ego-lite>
+- 用途：为 AI Agent 提供独立的浏览器工作空间，复用用户已登录的浏览器状态，同时避免抢占当前标签页。
+- 安装 Skill：
+
+```bash
+npx skills add citrolabs/ego-lite
+```
+
+- 前置条件：Skill 需要配合 ego lite 桌面应用使用；应用支持 macOS 和 Windows。
+- 使用示例：
+
+```text
+/ego-browser 打开指定页面，读取内容并生成摘要
+```
+
+### Hallmark
+
+- 上游仓库：<https://github.com/nutlope/hallmark>
+- 用途：面向 Claude Code、Codex、Cursor 和 OpenCode 的前端设计 Skill，包含主题、页面审计和反“AI 模板感”检查。
+- 安装 Skill：
+
+```bash
+npx skills add nutlope/hallmark -g
+```
+
+- 前置条件：Node.js 18+；浏览器渲染检查还需要 Chrome 和 `puppeteer-core`。
+- 使用示例：
+
+```text
+/hallmark 为我的产品设计一个落地页
+/hallmark redesign ./src/app
+/hallmark audit ./index.html
+```
+
+---
+
+## MCP 工具（仅文档）
+
+以下 MCP 工具用于扩展 Agent 的代码理解和逆向分析能力，本仓库不包含其实现或配置。
+
+### CodeGraph MCP
+
+- 用途：为代码仓库建立文件、符号、调用关系和依赖图，让 Agent 优先通过结构化查询理解代码，而不是反复使用 `grep` 和整文件读取。
+- 典型能力：
+  - 查询符号定义、调用者和被调用者。
+  - 分析修改影响范围。
+  - 探索任务相关代码和调用路径。
+  - 在索引过期时提示重新读取源文件。
+- 推荐工作流：
+  1. 在项目根目录初始化索引：`codegraph init`。
+  2. 优先调用 MCP 的 `codegraph_explore` 或等价工具。
+  3. 需要调用关系时使用 `codegraph query`、`codegraph callers`、`codegraph callees`。
+  4. 修改前使用 `codegraph impact` 评估影响。
+  5. 图谱过期或提示失效时，再直接读取对应源文件。
+- 注意：具体安装命令和 MCP 配置以所使用的 CodeGraph 发行版为准；`.codegraph/` 索引目录通常应作为本地缓存处理，不要提交到业务仓库。
+
+### REA MCP
+
+- 官方仓库：<https://github.com/morluto/rea>
+- 用途：通过 MCP 和 CLI 分析二进制文件、JavaScript/Electron 应用、.NET 程序集、网站及运行时行为，并返回支持结论的证据。
+- 安装：
+
+```bash
+npx rea-agents setup
+```
+
+- 前置条件：Node.js 22.19+、24.11+ 或 26+；原生二进制分析还需要 Hopper、Ghidra、IDA 等分析引擎。
+- 使用边界：只分析自己拥有或获得明确授权的软件、数据和环境；不要用于绕过许可、窃取密钥或未授权访问。
+- 更新：
+
+```bash
+npx rea-agents@latest setup
+```
 
 ---
 
