@@ -1,0 +1,35 @@
+# lanhu_monitor.example.yaml
+# 复制此文件为 lanhu_monitor.yaml，填入项目实际值后即可使用
+project:
+  tid: "143f9420-5003-46de-9389-bf96896956c2"
+  pid: "e8deebd0-0be4-40c5-9444-0657f26ffc99"
+
+# 目标 Axure 文档（可监控多个）
+targets:
+  - name: "长阳智慧学校"
+    image_id: "2ca7caac-338b-48fc-87be-433fdf47ef63"
+    core_pages:
+      - "学生信息管理"
+      - "家长信息管理"
+      - "在校人数统计"
+      - "进出记录查询"
+      - "大屏"
+      - "异常接送信息查询和处理"
+      - "异常接送管理"
+      - "ai视频报警对接和报警展现处理"
+      - "现场管控边缘计算报警对接和展现处理"
+      - "下拉选择器配置数据字典"
+      - "现场管控报警设置"
+      - "消息和待办"
+      - "首页工作台"
+      - "视频监控对接"
+      - "ai报警设置"
+
+# 研发任务清单路径
+research_md: "./研发任务清单-家长接送系统.md"
+
+# 版本状态文件
+state_file: ".lanhu_state.json"
+
+# 输出目录
+output_dir: "./lanhu_diff_output"
