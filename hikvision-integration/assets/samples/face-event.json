@@ -1,0 +1,27 @@
+{
+  "method": "OnEventNotify",
+  "params": {
+    "ability": "event_acs",
+    "events": [
+      {
+        "eventId": "EVT-FACE-REPLACE-ME",
+        "eventType": 196893,
+        "happenTime": "2026-11-03T09:19:29+08:00",
+        "srcIndex": "73fc53c972f64019b04a636c5757489a",
+        "srcName": "正门-西侧闸机",
+        "srcType": "door",
+        "data": {
+          "ExtEventCode": 196893,
+          "ExtEventPersonNo": "REPLACE_WITH_PARENT_HIK_PERSON_ID",
+          "ExtEventInOut": 0,
+          "ExtEventIdentityCardInfo": {
+            "IdNum": "REPLACE_WITH_PARENT_ID_CARD",
+            "Name": "测试家长",
+            "Sex": 1
+          }
+        }
+      }
+    ],
+    "sendTime": "2026-11-03T09:19:25+08:00"
+  }
+}

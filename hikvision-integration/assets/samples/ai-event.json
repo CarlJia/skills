@@ -1,0 +1,50 @@
+{
+  "method": "OnEventNotify",
+  "params": {
+    "ability": "event_rule",
+    "events": [
+      {
+        "eventId": "EVT-AI-REPLACE-ME",
+        "eventType": 131586,
+        "happenTime": "2026-11-03T09:19:29+08:00",
+        "srcIndex": "REPLACE_WITH_CAMERA_INDEX_CODE",
+        "srcName": "正门-西侧摄像头",
+        "srcParentIndex": "REPLACE_WITH_DEVICE_INDEX_CODE",
+        "srcType": "camera",
+        "status": 0,
+        "timeout": 0,
+        "data": {
+          "channelID": 1,
+          "channelName": "正门通道",
+          "dataType": "behavioralAnalysis",
+          "dateTime": "2026-11-03T09:19:29+08:00",
+          "eventDescription": "regionEntrance",
+          "eventType": "regionEntrance",
+          "ipAddress": "10.1.2.3",
+          "portNo": 8000,
+          "recvTime": "2026-11-03T09:19:29+08:00",
+          "sendTime": "2026-11-03T09:19:29+08:00",
+          "regionEntrance": [
+            {
+              "detectionTarget": 1,
+              "imageUrl": "https://isc.example.com/pic/face-test.jpg",
+              "rectType": "others",
+              "targetAttrs": {
+                "cameraIndexCode": "REPLACE_WITH_CAMERA_INDEX_CODE",
+                "deviceIndexCode": "REPLACE_WITH_DEVICE_INDEX_CODE",
+                "recognitionSign": 1
+              },
+              "taskInfo": {
+                "ruleCustomName": "",
+                "ruleID": 0,
+                "ruleName": "示例规则"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "quids": ["admin"],
+    "sendTime": "2026-11-03T09:19:29+08:00"
+  }
+}

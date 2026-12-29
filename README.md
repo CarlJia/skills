@@ -1,13 +1,14 @@
 # Skills
 
-本仓库收录两个可独立使用的本地 Skill，并在文末说明推荐的第三方插件 Skill 与 MCP 工具。第三方内容仅保留文档说明，不会自动下载或打包进本仓库：
+本仓库收录三个可独立使用的本地 Skill，并在文末说明推荐的第三方插件 Skill 与 MCP 工具。第三方内容仅保留文档说明，不会自动下载或打包进本仓库：
 
 | Skill | 用途 | 运行环境 |
 |---|---|---|
 | [`lanhu-monitor`](#lanhu-monitor) | 监控蓝湖 Axure 原型版本变化，提取页面字段，与研发任务清单比对并生成变更报告 | Python 3.10+ |
 | [`wecom-key`](#wecom-key) | 在 macOS 上解析企业微信本地数据库密钥并校验可用性，不导出聊天内容 | macOS、企业微信 5.x、Xcode Command Line Tools |
+| [`hikvision-integration`](#hikvision-integration) | 对接海康 iSecure Center Artemis 开放平台，覆盖签名、回调、订阅、数据同步、personId 和联调排障 | Bash、curl、OpenSSL、Python 3；可选 jq |
 
-> 两个 Skill 都只在本地运行。使用前请确保你拥有相关账号和数据的访问权限；不要将 Cookie、密钥或数据库文件提交到 Git 仓库。
+> 三个 Skill 都只在本地运行。使用前请确保你拥有相关账号和数据的访问权限；不要将 Cookie、密钥或数据库文件提交到 Git 仓库。
 
 ## 通用安装
 
@@ -16,7 +17,7 @@ git clone https://github.com/CarlJia/skills.git
 cd skills
 ```
 
-后文命令默认在当前仓库根目录执行。也可以把两个目录分别复制到 `~/.claude/skills/`，作为 Claude Skill 使用。
+后文命令默认在当前仓库根目录执行。也可以把三个目录分别复制到 `~/.claude/skills/`，作为 Claude Skill 使用。
 
 ---
 
@@ -300,6 +301,103 @@ chmod 600 ~/.config/wecom/cap.json ~/.config/wecom/dbkey.json
 
 ---
 
+## hikvision-integration
+
+海康威视 iSecure Center（ISC）Artemis 开放平台对接 Skill。它将出站 HMAC 签名、事件回调、事件订阅、数据同步任务、`personId` 派生、人脸与抓拍图处理，以及 L1–L4 联调排障整理成可执行流程。
+
+### 适用场景
+
+- 对接海康门禁、刷脸、AI 事件和组织人员数据。
+- 排查 Artemis 签名、网关 Token、回调验签和事件订阅问题。
+- 定位 `0x02401003`、`0x0240104b`、`0x09a05002` 等海康错误码。
+- 设计跨系统人员、权限和抓拍数据的同步任务。
+
+### 前置条件
+
+- 已确认对方是 iSecure Center OpenAPI 网关，并知道是否有 `/artemis` 路径前缀。
+- 已获取 `appKey` / `appSecret`，并配置接口权限和调用方出口 IP 白名单。
+- 准备可用的 Bash、curl、OpenSSL 和 Python 3；推荐安装 `jq`。
+- 事件码、回调签名头和官方 SDK 可用性需要以现场实测为准。
+
+### 配置环境变量
+
+```bash
+export HIK_BASE_URL="https://isc.example.com"
+export HIK_APP_KEY="你的 appKey"
+export HIK_APP_SECRET="你的 appSecret"
+
+# 自签证书或 IP 直连场景可临时使用；生产环境建议配置 HIK_CA_CERT
+export HIK_INSECURE=1
+```
+
+不要将 `appSecret`、Token 或包含真实个人信息的数据提交到 Git 仓库。
+
+### 常用工具
+
+设置脚本目录：
+
+```bash
+HIK_BASE="/path/to/skills/hikvision-integration/scripts"
+```
+
+#### 检查网络连通性
+
+```bash
+"$HIK_BASE/hik-api.sh" ping
+```
+
+用于检查 DNS、TCP 和 HTTPS 是否能够到达海康网关。
+
+#### 签名调用只读接口
+
+```bash
+"$HIK_BASE/hik-api.sh" call \
+  POST /artemis/api/resource/v1/org/orgList \
+  '{"pageNo":1,"pageSize":1}'
+```
+
+成功判据是 HTTP 200 且响应体 `code="0"`。海康业务失败通常仍返回 HTTP 200，因此不能只看 HTTP 状态码。
+
+#### 获取网关 Token
+
+```bash
+"$HIK_BASE/hik-api.sh" token
+```
+
+写接口需要 `access_token` 时，可使用该命令获取并配置 `HIK_ACCESS_TOKEN`。
+
+#### 抓取真实回调
+
+```bash
+python3 "$HIK_BASE/hik-capture-sink.py" \
+  --port 9099 \
+  --out /tmp/hik-captures
+```
+
+将海康事件订阅地址临时指向该接收器，即可保存原始请求体和请求头，用于确认报文结构以及是否包含 `x-ca-*` 签名头。
+
+> 抓取内容可能包含人脸地址、身份证号等敏感信息，仅供临时联调，完成后应删除捕获目录。
+
+#### 派生 personId
+
+```bash
+HIK_PERSON_ID_NAMESPACE="your-system" \
+  "$HIK_BASE/hik-person-id.sh" student 10001
+```
+
+输出 32 位确定性 UUID。服务端必须使用相同命名空间、类型、主键和代数规则，避免人员 ID 冲突。
+
+### 参考文档
+
+- [`hikvision-integration/SKILL.md`](hikvision-integration/SKILL.md)：完整执行流程。
+- [`references/architecture.md`](hikvision-integration/references/architecture.md)：架构分层、回调、订阅、同步任务和图片处理。
+- [`references/protocol.md`](hikvision-integration/references/protocol.md)：签名、SDK、Token、错误码和重试策略。
+- [`references/payloads.md`](hikvision-integration/references/payloads.md)：回调报文与抓拍图结构。
+- [`references/ops.md`](hikvision-integration/references/ops.md)：四层联调、上线清单和应急开关。
+- [`references/pitfalls.md`](hikvision-integration/references/pitfalls.md)：已知问题清单。
+
+---
+
 ## 第三方插件 Skill（仅文档）
 
 以下三个项目推荐直接使用上游提供的安装方式。本仓库不复制其源码，也不建立自动同步；需要更新时请以上游仓库为准。
@@ -400,8 +498,13 @@ skills/
 │   ├── lanhu_monitor.example.yaml
 │   ├── references/
 │   └── scripts/
-└── wecom-key/
+├── wecom-key/
+│   ├── SKILL.md
+│   ├── references/
+│   └── scripts/
+└── hikvision-integration/
     ├── SKILL.md
+    ├── assets/
     ├── references/
     └── scripts/
 ```
